@@ -1,11 +1,14 @@
 /* Guaipets — visualizador 3D das caminhas (Three.js)
    A forma é modelada aqui; a pele vem das fotos reais (tex/*.jpg).
-   Se existir um .glb escaneado em models/, ele é carregado no lugar do modelo procedural. */
+   Se existir um .glb escaneado em models/, ele é carregado no lugar do modelo procedural.
+   Os caminhos locais são resolvidos a partir deste arquivo, então funciona em qualquer página (/, /caminhas/, /monte-sua-guaipets/...). */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+const BASE = new URL('./', import.meta.url).href;
+const local = (p) => BASE + p;
 const CDN = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3Fl1LEZFXzzsah8SKDLWeAM5ZmC/';
 /* Texturas contínuas geradas no Higgsfield a partir das fotos reais; sem URL, usa o recorte local em tex/ */
 const TX = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3Fl1LEZFXzzsah8SKDLWeAM5ZmC/';
@@ -18,12 +21,12 @@ const TEXTURAS = {
   verde: TX + 'd91efdea-3cc3-4442-804a-7a103293f1ca.jpg',
 };
 export const MODELOS = [
-  { id: 'patchwork', forma: 'ret', pele: 'patchwork', rep: 5, debrum: 0x2a211d, linha: 'Linha Trabalhada', nome: 'Retangular Patchwork', glb: 'models/retangular-patchwork.glb', thumb: CDN + 'd2a086c9-93b6-4956-a2c3-3afb039def7b.jpg', desc: 'Recortes de couro malhado em chevron, borda debruada e almofada central em couro preto.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Patchwork'], ['Pele', 'Malhada natural']] },
-  { id: 'redonda', forma: 'red', pele: 'chevron', rep: 4, debrum: 0x161414, linha: 'Linha Trabalhada', nome: 'Redonda Chevron', glb: 'models/redonda-chevron.glb', thumb: CDN + 'c7b735d1-df32-4304-be35-6da092be9d0d.jpg', desc: 'Formato ninho, laterais altas em patchwork chevron preto e branco para o pet se enrolar.', specs: [['Formato', 'Redonda'], ['Acabamento', 'Patchwork chevron'], ['Pele', 'Preto e branco']] },
-  { id: 'laranja', forma: 'ret', pele: 'laranja', rep: 4.5, debrum: 0x1c2a48, linha: 'Linha Tingida', nome: 'Retangular Laranja', glb: 'models/retangular-laranja.glb', thumb: CDN + '842faed1-dffc-4981-835a-6e4b980607f0.jpg', desc: 'Pelo longo com tingimento laranja intenso e debrum em couro marinho.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Liso'], ['Pele', 'Tingimento especial']] },
-  { id: 'malhada', forma: 'ret', pele: 'malhada', rep: 3.5, debrum: 0x161414, linha: 'Linha Exclusiva', nome: 'Retangular Malhada', glb: 'models/retangular-malhada.glb', thumb: 'img/pele-malhada.jpg', desc: 'Pele malhada marrom e branca, única em cada peça, com debrum em couro preto.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Liso'], ['Pele', 'Exclusiva']] },
-  { id: 'cinza', forma: 'ret', pele: 'cinza', rep: 4.5, debrum: 0x161414, linha: 'Linha Lisa', nome: 'Retangular Cinza', glb: 'models/retangular-cinza.glb', thumb: 'img/pele-cinza.jpg', desc: 'Pelo curto cinza mesclado, discreta e fácil de combinar.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Liso'], ['Pele', 'Cinza natural']] },
-  { id: 'verde', forma: 'ret', pele: 'verde', rep: 4.5, debrum: 0x14110f, linha: 'Linha Tingida', nome: 'Retangular Verde', glb: 'models/retangular-verde.glb', thumb: 'img/pele-verde.jpg', desc: 'Pelo longo tingido em verde profundo com debrum em couro escuro.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Liso'], ['Pele', 'Tingimento especial']] },
+  { id: 'patchwork', forma: 'ret', pele: 'patchwork', rep: 5, debrum: 0x2a211d, linha: 'Linha Trabalhada', nome: 'Retangular Patchwork', glb: local('models/retangular-patchwork.glb'), thumb: CDN + 'd2a086c9-93b6-4956-a2c3-3afb039def7b.jpg', desc: 'Recortes de couro malhado em chevron, borda debruada e almofada central em couro preto.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Patchwork'], ['Pele', 'Malhada natural']] },
+  { id: 'redonda', forma: 'red', pele: 'chevron', rep: 4, debrum: 0x161414, linha: 'Linha Trabalhada', nome: 'Redonda Chevron', glb: local('models/redonda-chevron.glb'), thumb: CDN + 'c7b735d1-df32-4304-be35-6da092be9d0d.jpg', desc: 'Formato ninho, laterais altas em patchwork chevron preto e branco para o pet se enrolar.', specs: [['Formato', 'Redonda'], ['Acabamento', 'Patchwork chevron'], ['Pele', 'Preto e branco']] },
+  { id: 'laranja', forma: 'ret', pele: 'laranja', rep: 4.5, debrum: 0x1c2a48, linha: 'Linha Tingida', nome: 'Retangular Laranja', glb: local('models/retangular-laranja.glb'), thumb: CDN + '842faed1-dffc-4981-835a-6e4b980607f0.jpg', desc: 'Pelo longo com tingimento laranja intenso e debrum em couro marinho.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Liso'], ['Pele', 'Tingimento especial']] },
+  { id: 'malhada', forma: 'ret', pele: 'malhada', rep: 3.5, debrum: 0x161414, linha: 'Linha Exclusiva', nome: 'Retangular Malhada', glb: local('models/retangular-malhada.glb'), thumb: local('img/pele-malhada.jpg'), desc: 'Pele malhada marrom e branca, única em cada peça, com debrum em couro preto.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Liso'], ['Pele', 'Exclusiva']] },
+  { id: 'cinza', forma: 'ret', pele: 'cinza', rep: 4.5, debrum: 0x161414, linha: 'Linha Lisa', nome: 'Retangular Cinza', glb: local('models/retangular-cinza.glb'), thumb: local('img/pele-cinza.jpg'), desc: 'Pelo curto cinza mesclado, discreta e fácil de combinar.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Liso'], ['Pele', 'Cinza natural']] },
+  { id: 'verde', forma: 'ret', pele: 'verde', rep: 4.5, debrum: 0x14110f, linha: 'Linha Tingida', nome: 'Retangular Verde', glb: local('models/retangular-verde.glb'), thumb: local('img/pele-verde.jpg'), desc: 'Pelo longo tingido em verde profundo com debrum em couro escuro.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Liso'], ['Pele', 'Tingimento especial']] },
 ];
 
 export function criarVisualizador(palco) {
@@ -67,15 +70,37 @@ export function criarVisualizador(palco) {
   controls.addEventListener('start', () => { controls.autoRotate = false; clearTimeout(volta); });
   let volta; controls.addEventListener('end', () => { volta = setTimeout(() => controls.autoRotate = true, 4000); });
 
-  const loader = new THREE.TextureLoader().setCrossOrigin('anonymous'), cache = {};
-  function tex(nome, rep = 1) {
-    const k = nome + '@' + rep;
-    if (cache[k]) return cache[k];
-    const c = loader.load(TEXTURAS[nome] || ('tex/' + nome + '.jpg'));
+  const loader = new THREE.TextureLoader().setCrossOrigin('anonymous'), imgLoader = new THREE.ImageLoader().setCrossOrigin('anonymous'), cache = {};
+  const urlPele = (nome) => TEXTURAS[nome] || local('tex/' + nome + '.jpg');
+  function prepara(c, nome, rep) {
     c.colorSpace = THREE.SRGBColorSpace; c.wrapS = c.wrapT = TEXTURAS[nome] ? THREE.RepeatWrapping : THREE.MirroredRepeatWrapping;
-    c.repeat.set(rep, 1); c.anisotropy = 8; return (cache[k] = c);
+    c.repeat.set(rep, 1); c.anisotropy = 8; return c;
   }
-  const pelo = (m) => new THREE.MeshPhysicalMaterial({ map: tex(m.pele, m.rep), roughness: 0.92, sheen: 1, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xffffff).multiplyScalar(0.2) });
+  /* tinta: recolore a pele-base mantendo o desenho do pelo (luminância × cor), para simular tingimentos sob medida */
+  function tingir(nome, rep, tinta) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 4;
+    const c = prepara(new THREE.CanvasTexture(cv), nome, rep); c.wrapS = c.wrapT = THREE.MirroredRepeatWrapping; // recorte local (mesma origem, o canvas pode ler os pixels)
+    const cor = new THREE.Color(tinta), alvo = [cor.r * 255, cor.g * 255, cor.b * 255];
+    imgLoader.load(local('tex/' + nome + '.jpg'), img => {
+      cv.width = img.naturalWidth || img.width; cv.height = img.naturalHeight || img.height;
+      const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0);
+      const d = ctx.getImageData(0, 0, cv.width, cv.height), px = d.data;
+      let soma = 0; for (let i = 0; i < px.length; i += 4) soma += px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11;
+      const media = soma / (px.length / 4) || 1;
+      for (let i = 0; i < px.length; i += 4) {
+        const l = Math.pow((px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11) / media, 1.15);
+        px[i] = Math.min(255, alvo[0] * l); px[i + 1] = Math.min(255, alvo[1] * l); px[i + 2] = Math.min(255, alvo[2] * l);
+      }
+      ctx.putImageData(d, 0, 0); c.dispose(); c.image = cv; c.needsUpdate = true; // dispose: a textura muda de tamanho, precisa ser recriada na GPU
+    });
+    return c;
+  }
+  function tex(nome, rep = 1, tinta) {
+    const k = nome + '@' + rep + (tinta ? '#' + tinta : '');
+    if (cache[k]) return cache[k];
+    return (cache[k] = tinta ? tingir(nome, rep, tinta) : prepara(loader.load(urlPele(nome)), nome, rep));
+  }
+  const pelo = (m) => new THREE.MeshPhysicalMaterial({ map: tex(m.pele, m.rep, m.tinta), roughness: 0.92, sheen: 1, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xffffff).multiplyScalar(0.2) });
   const couro = () => new THREE.MeshPhysicalMaterial({ map: tex('couro', 1), color: 0x3a3430, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.6 });
   const debrum = (cor) => new THREE.MeshPhysicalMaterial({ color: cor, roughness: 0.42, clearcoat: 0.4 });
 
@@ -169,27 +194,36 @@ export function criarVisualizador(palco) {
     return g;
   }
 
-  let atual = null, ativo = true;
+  let atual = null, ativo = true, pedido = 0;
   const gltf = new GLTFLoader();
   async function existe(url) { try { const r = await fetch(url, { method: 'HEAD' }); return r.ok && !(r.headers.get('content-type') || '').includes('text/html'); } catch (e) { return false; } }
 
-  async function mostrar(m) {
-    if (atual) { scene.remove(atual); atual.traverse(c => { if (c.isMesh) c.geometry.dispose(); }); }
+  async function mostrar(m, { animar = true } = {}) {
+    const meu = ++pedido;
+    const temGlb = m.glb && await existe(m.glb);
+    if (meu !== pedido) return;
+    if (atual) { scene.remove(atual); atual.traverse(c => { if (c.isMesh) { c.geometry.dispose(); (Array.isArray(c.material) ? c.material : [c.material]).forEach(x => x.dispose()); } }); }
     let obj;
-    if (await existe(m.glb)) {
+    if (temGlb) {
       obj = (await gltf.loadAsync(m.glb)).scene;
       const caixa = new THREE.Box3().setFromObject(obj), tam = caixa.getSize(new THREE.Vector3()), esc = 1.15 / Math.max(tam.x, tam.z);
       obj.scale.setScalar(esc); caixa.setFromObject(obj); obj.position.y -= caixa.min.y; sombra(obj);
     } else obj = m.forma === 'red' ? camaRedonda(m) : camaRetangular(m);
+    if (m.escala) obj.scale.multiplyScalar(m.escala);
     atual = obj; scene.add(obj);
+    if (!animar) return;
     obj.scale.multiplyScalar(0.92);
     const alvo = obj.scale.x / 0.92, t0 = performance.now();
     (function cresce(t) { const k = Math.min(1, (t - t0) / 500), e = 1 - Math.pow(1 - k, 3); obj.scale.setScalar(alvo * (0.92 + 0.08 * e)); if (k < 1) requestAnimationFrame(cresce); })(t0);
   }
 
+  /* afasta a câmera em palcos estreitos/altos para a cama inteira caber no quadro */
+  const DIST = camera.position.distanceTo(new THREE.Vector3(0, 0.12, 0));
   function ajustar() {
     const w = palco.clientWidth, h = palco.clientHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    camera.position.copy(controls.target).addScaledVector(dir, DIST * Math.max(1, 1.35 / camera.aspect));
   }
   new ResizeObserver(ajustar).observe(palco); ajustar();
   new IntersectionObserver(es => { ativo = es[0].isIntersecting; }).observe(palco);

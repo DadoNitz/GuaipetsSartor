@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte sua Guaipets — Guaipets</title>
+<meta name="description" content="Monte a caminha do seu pet: escolha o modelo, o material e a cor, veja em 3D e peça pelo WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&family=Space+Mono:wght@400;700&family=Allura&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<header id="topo">
+  <nav class="wrap nav" aria-label="Principal">
+    <a href="../"><img src="../img/logo.png" alt="Guaipets — início"></a>
+    <ul id="menu"><li><a href="../historia/">Nossa história</a></li><li><a href="../caminhas/">Caminhas</a></li><li><a href="../peles/">Peles</a></li><li><a href="../monte-sua-guaipets/" aria-current="page">Monte sua Guaipets</a></li><li><a href="../contato/">Contato</a></li></ul>
+    <div class="acoes">
+      <a class="btn btn-amarelo" href="https://guaipets.dooca.store/">Loja</a>
+      <button class="menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<main>
+<div class="pagina-topo">
+    <div class="wrap">
+      <span class="trilha"><a href="../">Início</a> / Monte sua Guaipets</span>
+      <h1>Monte a <em>sua Guaipets.</em></h1>
+      <p>Escolha o modelo, o material e a cor. A prévia em 3D muda na hora, e o pedido sai pronto para o WhatsApp.</p>
+    </div>
+  </div>
+<section id="montar">
+    <div class="wrap">
+      <div class="monte revela">
+        <div class="palco" id="palco">
+          <span class="selo-3d">3D · arraste para girar</span>
+          <span class="aviso-previa">Prévia ilustrativa</span>
+          <div class="poster" id="poster" hidden><img src="../img/pele-patchwork.jpg" alt=""></div>
+          <div class="nome-config"><span class="eyebrow">Sua Guaipets</span><strong id="nomeConfig">Retangular</strong></div>
+          <span class="dica" id="dica">Arraste · role para aproximar</span>
+        </div>
+        <div class="monte-painel">
+          <div class="passo" data-passo="modelo">
+            <div class="passo-tit"><h3><i>01</i>Modelo</h3><output id="vModelo"></output></div>
+            <div class="opcoes modelos-op" id="opModelo" aria-label="Modelo"></div>
+          </div>
+          <div class="passo" data-passo="material">
+            <div class="passo-tit"><h3><i>02</i>Material</h3><output id="vMaterial"></output></div>
+            <div class="opcoes materiais-op" id="opMaterial" aria-label="Material"></div>
+          </div>
+          <div class="passo">
+            <div class="passo-tit"><h3><i>03</i>Cor</h3><output id="vCor"></output></div>
+            <div class="amostras" id="opCor" aria-label="Cor da pele" data-passo="cor"></div>
+            <div class="sub-passo">
+              <span class="eyebrow">Cor da borda (debrum) · <span id="vBorda"></span></span>
+              <div class="amostras pequenas" id="opBorda" aria-label="Cor da borda" data-passo="borda"></div>
+            </div>
+          </div>
+          <div class="passo" data-passo="tamanho">
+            <div class="passo-tit"><h3><i>04</i>Tamanho</h3><output id="vTamanho"></output></div>
+            <div class="opcoes tamanhos-op" id="opTamanho" aria-label="Tamanho"></div>
+          </div>
+          <div class="resumo">
+            <span class="eyebrow">Resumo do pedido</span>
+            <dl id="resumo"></dl>
+            <div class="acoes-resumo">
+              <a class="btn btn-amarelo" id="pedir" href="https://wa.me/5551991341212" target="_blank" rel="noopener">Pedir no WhatsApp</a>
+              <button class="btn btn-linha" id="copiar" type="button" style="background:none;cursor:pointer;font:inherit;font-family:'Space Mono',monospace;font-size:.78rem;font-weight:700">Copiar link</button>
+            </div>
+            <small>Sob encomenda: produção estimada de 20 dias + frete. A prévia 3D é ilustrativa; como cada pele é única, o desenho do pelo muda de peça para peça.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="peles" style="padding:clamp(70px,9vw,120px) 0">
+    <div class="wrap">
+      <div class="revela"><span class="eyebrow">Como funciona</span><h2 style="margin-top:1rem;max-width:40rem">Você monta, a gente produz.</h2></div>
+      <div class="entrega">
+        <div class="revela"><span class="eyebrow">Pronta-entrega</span><h3 style="margin-top:.8rem">Modelos disponíveis na loja</h3><p>Escolha entre as caminhas prontas e receba sem espera de produção.</p></div>
+        <div class="revela"><span class="eyebrow">Sob encomenda · drop shipping</span><h3 style="margin-top:.8rem">Feita para o seu pet</h3><p>Você escolhe tamanho, pele e acabamento; a gente produz e envia direto.</p><small>* Tempo estimado de produção de 20 dias + frete</small></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<section class="faixa-cta">
+  <div class="wrap">
+    <h2>Vamos fazer a caminha do seu pet?</h2>
+    <div class="hero-ctas"><a class="btn" href="../monte-sua-guaipets/">Monte a sua</a><a class="btn btn-linha" href="https://wa.me/5551991341212">WhatsApp</a></div>
+  </div>
+</section>
+<footer class="curto">
+  <div class="wrap">
+    <div class="rodape">
+      <a href="../"><img src="../img/logo-claro.png" alt="Guaipets"></a>
+      <ul class="rodape-links"><li><a href="../historia/">Nossa história</a></li><li><a href="../caminhas/">Caminhas</a></li><li><a href="../peles/">Peles</a></li><li><a href="../monte-sua-guaipets/" aria-current="page">Monte sua Guaipets</a></li><li><a href="../contato/">Contato</a></li></ul>
+      <span>© <span id="ano"></span> Guaipets · Novo Hamburgo, RS</span>
+    </div>
+  </div>
+</footer>
+
+<a href="../../../" style="position:fixed;left:16px;bottom:16px;z-index:999;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 8px;background:rgba(15,26,46,.88);color:#E8D5A8;font:500 12px/1 system-ui,sans-serif;letter-spacing:.08em;text-decoration:none;border:1px solid rgba(201,164,92,.4);backdrop-filter:blur(8px)" aria-label="Voltar para as apresentações da Sartor"><span style="display:grid;place-items:center;width:22px;height:22px;border:1px solid #C9A45C;font:500 15px/1 'Cormorant Garamond',Georgia,serif;color:#C9A45C">S</span>VOLTAR</a>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+<script src="../assets/site.js"></script>
+
+<script type="module" src="monte.js"></script>
+</body>
+</html>

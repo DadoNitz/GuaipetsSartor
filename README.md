@@ -6,7 +6,10 @@ Home da Sartor para escolher qual proposta apresentar ao cliente. Site estático
 
 ## Projetos
 - `guaipets/rolagem/` — experiência com rolagem (GSAP ScrollTrigger + Lenis, logo reveal)
-- `guaipets/institucional/` — institucional clássico (GSAP + Lenis, visualizador 3D)
+- `guaipets/institucional/` — site institucional em várias páginas, cada uma com seu `index.html`:
+  `/` início · `historia/` · `caminhas/` (visualizador 3D) · `peles/` · `monte-sua-guaipets/` (configurador) · `contato/`.
+  Estilos e scripts comuns em `assets/site.css` e `assets/site.js`; o 3D em `viewer3d.js`.
+  O configurador (`monte-sua-guaipets/monte.js`) guarda a escolha na URL e monta a mensagem do WhatsApp.
 - `guaipets/landing/` — landing de conversão (GSAP + Lenis, microinterações)
 - `remotion/` — vídeos (logo reveal e cena final) em Remotion; não vai para a Vercel
 
