@@ -11,18 +11,18 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const local = (p) => new URL(p, import.meta.url).href;
 
 /* rep: quantas vezes a textura dá a volta na cama; asp: altura/largura da textura;
-   pelo: comprimento; brilho: reflexo ao longo do fio; deita: quanto o fio se inclina; dir: sentido do fio (x acompanha a borda, y desce);
+   pelo: comprimento; brilho: reflexo ao longo do fio; estica: alonga o fio; onda: quanto o sentido varia; deita: quanto o fio se inclina; dir: sentido do fio (x acompanha a borda, y desce);
    fio: fios por volta do mapa; ganho: ajuste de exposição medido contra a foto */
 const PELES = {
   malhada: { rep: { ret: 4, red: 4 }, asp: .5, pelo: .015, deita: 2.3, dir: [.1, 1], fio: 42, ganho: 1.0 },
-  cinza: { rep: { ret: 9, red: 9 }, asp: 1, pelo: .0085, deita: 1.9, dir: [.55, 1], fio: 52, ganho: 1.0, media: .183 },
+  cinza: { rep: { ret: 7, red: 7 }, asp: 1, pelo: .0085, deita: 3.2, dir: [.62, 1], fio: 50, estica: .34, onda: .4, ganho: .93, brilho: 1.5, media: .186 },
   laranja: { rep: { ret: 3, red: 3 }, asp: .5, pelo: .062, deita: 1.9, dir: [-.6, 1], fio: 25, ganho: 1.0, brilho: .8 },
   verde: { rep: { ret: 6, red: 6 }, asp: 1, pelo: .05, deita: 2.1, dir: [.12, 1], fio: 26, ganho: .92, brilho: 1.7 },
   patchwork: { rep: { ret: 5, red: 3 }, asp: 1.125, pelo: .0045, deita: 1.6, dir: [.5, 1], fio: 44, ganho: 1.0 },
   chevron: { rep: { ret: 2, red: 2 }, asp: .5, pelo: .0045, deita: 1.6, dir: [.3, 1], fio: 44, ganho: 1.0, arquivo: { ret: 'chevron-ret', red: 'chevron-red' } },
 };
 /* o preto da amostra puxa para o marrom; na foto real (cama-preta.jpg) a pele é preta */
-const NA_FOTO = { '#3a3330': '#2a2727' };
+const NA_FOTO = { '#3a3330': '#211f1f' };
 const FORMAS = { ret: 'retangular', red: 'redonda' };
 
 const LUZ = /* glsl */`
@@ -55,25 +55,24 @@ const VERT = /* glsl */`
   }`;
 
 const FRAG_PELO = /* glsl */`
-  uniform sampler2D uMapa, uFios; uniform vec2 uRep, uDir; uniform vec3 uTinta; uniform float uTem, uMedia, uGanho, uPelo, uDeita, uFio, uPer, uN, uBri;
+  uniform sampler2D uMapa, uFios; uniform vec2 uRep, uDir; uniform vec3 uTinta; uniform float uTem, uMedia, uGanho, uPelo, uDeita, uFio, uPer, uN, uBri, uEst, uOnda;
   varying vec2 vUvm; varying vec3 vN, vT, vB, vP; varying vec2 vLuz; varying float vH;
   ${LUZ}
   void main() {
     // desloca cada pixel uma fração de camada, para os degraus entre camadas não aparecerem de perto
     float nivel = vH > 0. ? clamp(vH + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / uN, .001, 1.) : 0.;
     float volta = vUvm.x / uPer * 6.28318;
-    vec2 dir = normalize(uDir + vec2(.30 * sin(volta * 5. + 2.5 * sin(vUvm.y * 6.)) + .16 * sin(volta * 13. + vUvm.y * 11.), 0.));
+    vec2 dir = normalize(uDir + uOnda * vec2(.30 * sin(volta * 5. + 2.5 * sin(vUvm.y * 6.)) + .16 * sin(volta * 13. + vUvm.y * 11.), 0.));
     float comp = uPelo * mix(.3, 1., smoothstep(0., .07, abs(vUvm.y)));
     vec2 raiz = vUvm - dir * comp * uDeita * pow(nivel, 1.35);
-    vec2 q = vec2(raiz.x / uPer * uFio, raiz.y * uFio / uPer);
-    q.x -= q.y * floor(uDir.x / uDir.y * 4. + .5) / 4.;
+    vec2 q = vec2(raiz.x - raiz.y * uDir.x / uDir.y, raiz.y * uEst) * uFio / uPer;
     vec4 f = texture2D(uFios, q);
     float tufo = texture2D(uFios, vec2(raiz.x / uPer * 5., raiz.y * .5)).a;
     float altura = f.r * mix(.72, 1.12, tufo);
     float a = 1.;
     if (vH > 0.) { float e = fwidth(altura) * .7 + .03; a = smoothstep(nivel - e, nivel + e, altura); if (a < .12) discard; }
     vec3 cor = texture2D(uMapa, raiz * uRep).rgb;
-    if (uTem > .5) { float l = dot(cor, vec3(.2126, .7152, .0722)) / uMedia; cor = uTinta * pow(l, .92); }
+    if (uTem > .5) { float l = dot(cor, vec3(.2126, .7152, .0722)) / uMedia; cor = uTinta * pow(l, .62); }
     cor *= uGanho * mix(.80, 1.20, f.g * vH + .5 * (1. - vH));
     cor *= mix(.46, 1.16, pow(nivel, .8));                    // raiz mais escura que a ponta
     vec3 N = normalize(vN), V = normalize(cameraPosition - vP);
@@ -81,8 +80,10 @@ const FRAG_PELO = /* glsl */`
     float ao = mix(vLuz.r * vLuz.r, vLuz.r, .45), tl = dot(T, LP), d = mix(suave(dot(N, LP), .35), sqrt(max(0., 1. - tl * tl)) * suave(dot(N, LP), .55), .45);
     vec3 c = cor * (ambiente(N) * ao + COR_LP * d * vLuz.g * .92);
     float th = dot(T, normalize(LP + V)), br = pow(sqrt(max(0., 1. - th * th)), 26.) * vLuz.g * suave(dot(N, LP), .2);
+    // o pelo curto e assentado tem um segundo reflexo, largo e fraco, que acompanha a curva da cama
+    br += max(0., uBri - 1.) * .10 * pow(max(0., dot(N, normalize(LP + V))), 5.) * vLuz.g;
     float borda = pow(1. - max(0., dot(N, V)), 3.);
-    c += (cor * .5 + .012) * br * vH * uBri + cor * borda * vH * ao * .28;
+    c += (cor * .5 + .014) * br * vH * uBri * (.45 + 1.1 * f.g) + cor * borda * vH * ao * .28;
     gl_FragColor = vec4(fechar(c), a);
     #include <colorspace_fragment>
     gl_FragColor.rgb *= gl_FragColor.a;
@@ -183,12 +184,12 @@ export function criarCena(palco, { rotulo = () => '', falhou = () => {}, nivel =
 
   /* ---- materiais ---- */
   const comum = { uFios: { value: null } }, fiosProntos = mapaFios().then(t => { comum.uFios.value = t; });
-  const uP = { ...comum, uMapa: { value: null }, uRep: { value: new THREE.Vector2() }, uDir: { value: new THREE.Vector2(0, 1) }, uTinta: { value: new THREE.Color() }, uTem: { value: 0 }, uMedia: { value: .18 }, uGanho: { value: 1 }, uPelo: { value: .02 }, uDeita: { value: 2 }, uFio: { value: 20 }, uPer: { value: 5 }, uN: { value: 16 }, uBri: { value: .5 }, uUv: { value: new THREE.Vector4(5, 2, 0, -1) } };
+  const uP = { ...comum, uMapa: { value: null }, uRep: { value: new THREE.Vector2() }, uDir: { value: new THREE.Vector2(0, 1) }, uTinta: { value: new THREE.Color() }, uTem: { value: 0 }, uMedia: { value: .18 }, uGanho: { value: 1 }, uPelo: { value: .02 }, uDeita: { value: 2 }, uFio: { value: 20 }, uPer: { value: 5 }, uN: { value: 16 }, uBri: { value: .5 }, uEst: { value: 1 }, uOnda: { value: 1 }, uUv: { value: new THREE.Vector4(5, 2, 0, -1) } };
   const furo = { vertexShader: VERT, fragmentShader: FRAG_PELO, defines: { PELO: '' } };
   const corpoMat = new THREE.ShaderMaterial({ ...furo, uniforms: { ...uP, uCam: { value: 0 } } });
   const peloMat = new THREE.ShaderMaterial({ ...furo, uniforms: { ...uP, uCam: { value: 1 } }, transparent: true, depthWrite: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
   const couro = (cor, grao, relevo, brilho, asp, uvm) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG_COURO, uniforms: { ...comum, uCor: { value: new THREE.Color(cor) }, uGrao: { value: grao }, uRelevo: { value: relevo }, uBrilho: { value: brilho }, uAsp: { value: asp }, uUv: { value: new THREE.Vector4(...uvm) }, uPer: { value: 1 }, uPelo: { value: 0 }, uN: { value: 1 }, uCam: { value: 0 } } });
-  const mats = { corpo: corpoMat, vivo: couro(0x161414, 4.2, .0016, .8, 26, [8, 2, 0, -1]), almofada: couro(0x161516, 3.4, .0011, .3, 10, [2, 2, -1, -1]), base: couro(0x0d0c0c, 2, 0, 0, 8, [2, 2, -1, -1]) };
+  const mats = { corpo: corpoMat, vivo: couro(0x161414, 4.2, .0016, .8, 26, [8, 2, 0, -1]), almofada: couro(0x1a191a, 3.6, .00022, .06, 6, [2, 2, -1, -1]), base: couro(0x0d0c0c, 2, 0, 0, 8, [2, 2, -1, -1]) };
   const chaoMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uS: { value: null } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'uniform sampler2D uS;varying vec2 v;void main(){float s=texture2D(uS,v).r;vec2 b=smoothstep(vec2(0.),vec2(.16),v)*smoothstep(vec2(0.),vec2(.16),1.-v);s=max(0.,s-.03);gl_FragColor=vec4(.17,.11,.08,s*.78*b.x*b.y);}' });
   const chao = new THREE.Mesh(new THREE.PlaneGeometry(3, 3).rotateX(-Math.PI / 2), chaoMat); chao.renderOrder = -1; grupo.add(chao);
@@ -264,8 +265,8 @@ export function criarCena(palco, { rotulo = () => '', falhou = () => {}, nivel =
     f.o.getObjectByName('vivo').visible = !m.semVivo; mats.vivo.uniforms.uCor.value.set(m.debrum);
     const rep = p.rep[m.forma];
     uP.uMapa.value = t; uP.uPer.value = f.per; uP.uUv.value.set(f.per, 2, 0, -1); uP.uRep.value.set(rep / f.per, rep / f.per / p.asp); uP.uDir.value.set(...p.dir);
-    uP.uPelo.value = p.pelo; uP.uDeita.value = p.deita; uP.uFio.value = p.fio; uP.uGanho.value = p.ganho; uP.uBri.value = p.brilho || .5;
-    uP.uTem.value = m.tinta ? 1 : 0; if (m.tinta) { uP.uTinta.value.set(NA_FOTO[m.tinta] || m.tinta); uP.uMedia.value = p.media; uP.uGanho.value = .7; }
+    uP.uPelo.value = p.pelo; uP.uDeita.value = p.deita; uP.uFio.value = p.fio; uP.uGanho.value = p.ganho; uP.uBri.value = p.brilho || .5; uP.uEst.value = p.estica || 1; uP.uOnda.value = p.onda || 1;
+    uP.uTem.value = m.tinta ? 1 : 0; if (m.tinta) { uP.uTinta.value.set(NA_FOTO[m.tinta] || m.tinta); uP.uMedia.value = p.media; uP.uGanho.value = .64; uP.uBri.value = 2.6; }
     tela.setAttribute('aria-label', rotulo(m)); camadas();
     if (primeira) { grupo.scale.setScalar(esc); await renderer.compileAsync(scene, camera); if (!vivo) return false; ajustar(); desenhar(); controls.autoRotate = false; if (girar) { clearTimeout(volta); volta = setTimeout(() => { controls.autoRotate = true; }, 1200); } renderer.setAnimationLoop(quadro); }
     else if (Math.abs(grupo.scale.x - esc) > .001) escala = { de: grupo.scale.x, para: esc, t0: performance.now() };

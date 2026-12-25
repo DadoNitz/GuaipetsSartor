@@ -23,17 +23,19 @@ const temWebGL = () => { try { const c = document.createElement('canvas').getCon
 const semPressa = (f) => { const ir = () => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1200 }) : setTimeout(f, 200)); document.readyState === 'complete' ? ir() : addEventListener('load', ir, { once: true }); };
 
 export function criarVisualizador(palco) {
-  const poster = palco.querySelector('.poster'), base = poster.querySelector('img'), selo = palco.querySelector('.selo-3d'), dica = palco.querySelector('.dica');
+  const poster = palco.querySelector('.poster'), base = poster.querySelector('img'), menor = poster.querySelector('source'), selo = palco.querySelector('.selo-3d'), dica = palco.querySelector('.dica');
   const vivo = new Image(); vivo.alt = ''; vivo.className = 'poster-vivo'; vivo.setAttribute('aria-hidden', 'true'); poster.append(vivo);
   let cena = null, modelo = null, pedida = false, fora = false;
   poster.hidden = false; palco.dataset.modo = 'imagem';
 
   function pintar(m) {
     const forma = m.forma, src = local(`img/3d/${forma}-${m.pele}${m.tinta ? '-' + m.tinta.slice(1) : ''}${m.semVivo ? '-sem-vivo' : ''}.webp`);
+    const pequena = src.replace('.webp', '-m.webp'); // versão do celular, pedida pelo <source> da página
+    if (new URL(menor.srcset, location.href).href !== pequena) menor.srcset = pequena;
     if (base.src !== src) base.src = src;
     base.alt = descrever(m) + '.';
     const cor = { 0x4e2e27: 'cafe', 0x9a6234: 'caramelo', 0x1c2a48: 'marinho' }[m.debrum]; // o preto já está na imagem de base
-    vivo.hidden = !cor || !!m.semVivo; if (!vivo.hidden) vivo.src = local(`img/3d/vivo-${forma}-${cor}.webp`);
+    vivo.hidden = !cor || !!m.semVivo; if (!vivo.hidden) vivo.src = local(`img/3d/vivo-${forma}-${cor}${matchMedia(menor.media).matches ? '-m' : ''}.webp`);
     poster.style.setProperty('--tam', m.escala || 1);
   }
   function soImagem() {
