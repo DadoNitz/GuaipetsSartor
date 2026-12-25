@@ -107,6 +107,29 @@ const FRAG_COURO = /* glsl */`
     #include <colorspace_fragment>
   }`;
 
+/* almofada: tecido preto fosco. Trama simples (fio por cima, fio por baixo) que só aparece de perto; de longe ficam a irregularidade
+   leve dos fios e a luz macia, sem reflexo de couro. */
+const FRAG_TECIDO = /* glsl */`
+  uniform sampler2D uFios; uniform vec3 uCor; uniform float uGrao, uRelevo;
+  varying vec2 vUvm; varying vec3 vN, vP; varying vec2 vLuz;
+  ${LUZ}
+  void main() {
+    vec2 p = vUvm * uGrao, c = floor(p), f = fract(p) - .5; float px = max(length(dFdx(p)), length(dFdy(p))), some = 1. - smoothstep(.22, .6, px);
+    float cima = mod(c.x + c.y, 2.);                       // qual dos dois fios passa por cima neste ponto
+    vec2 d = mix(f.xy, f.yx, cima);                        // d.x atravessa o fio, d.y corre ao longo dele
+    float alt = sqrt(max(0., 1. - 3.4 * d.x * d.x)) * (1. - 1.5 * d.y * d.y);
+    vec2 inc = vec2(-3.4 * d.x, -2.2 * d.y); inc = mix(inc, inc.yx, cima);
+    float fioA = texture2D(uFios, vUvm * vec2(1.9, 1.3)).g, fioB = texture2D(uFios, vUvm.yx * vec2(1.9, 1.3) + .37).g;
+    vec3 N = normalize(normalize(vN) * vec3(2.1, 1., 2.1)), V = normalize(cameraPosition - vP), X = normalize(vec3(1., 0., 0.) - N * N.x), Z = normalize(cross(X, N));
+    vec3 Nf = normalize(N - (X * inc.x + Z * inc.y) * uRelevo * some);
+    float ao = vLuz.r * vLuz.r, tom = mix(.89, 1.11, .5 * (fioA + fioB)) * mix(1., mix(.66, 1.16, alt), some);
+    vec3 l = uCor * tom * (ambiente(Nf) * ao + COR_LP * suave(dot(Nf, LP), .04) * vLuz.g * .92);
+    l += uCor * pow(1. - max(0., dot(N, V)), 3.) * ao * .35;  // penugem do tecido contra a luz
+    l += vec3(.017, .0166, .016) * pow(max(0., dot(Nf, normalize(LP + V))), 5.) * vLuz.g * tom;  // luz larga e fraca, só para o volume e as dobras aparecerem
+    gl_FragColor = vec4(fechar(l), 1.);
+    #include <colorspace_fragment>
+  }`;
+
 /* mapa de fios, gerado uma vez, em fatias curtas para não travar a página: R altura do fio, G variação por fio, B grão do couro, A tufos */
 async function mapaFios(n = 512) {
   const d = new Uint8Array(n * n * 4); let s = 7;
@@ -188,8 +211,8 @@ export function criarCena(palco, { rotulo = () => '', falhou = () => {}, nivel =
   const furo = { vertexShader: VERT, fragmentShader: FRAG_PELO, defines: { PELO: '' } };
   const corpoMat = new THREE.ShaderMaterial({ ...furo, uniforms: { ...uP, uCam: { value: 0 } } });
   const peloMat = new THREE.ShaderMaterial({ ...furo, uniforms: { ...uP, uCam: { value: 1 } }, transparent: true, depthWrite: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
-  const couro = (cor, grao, relevo, brilho, asp, uvm) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG_COURO, uniforms: { ...comum, uCor: { value: new THREE.Color(cor) }, uGrao: { value: grao }, uRelevo: { value: relevo }, uBrilho: { value: brilho }, uAsp: { value: asp }, uUv: { value: new THREE.Vector4(...uvm) }, uPer: { value: 1 }, uPelo: { value: 0 }, uN: { value: 1 }, uCam: { value: 0 } } });
-  const mats = { corpo: corpoMat, vivo: couro(0x161414, 4.2, .0016, .8, 26, [8, 2, 0, -1]), almofada: couro(0x1a191a, 3.6, .00022, .06, 6, [2, 2, -1, -1]), base: couro(0x0d0c0c, 2, 0, 0, 8, [2, 2, -1, -1]) };
+  const couro = (cor, grao, relevo, brilho, asp, uvm, frag = FRAG_COURO) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms: { ...comum, uCor: { value: new THREE.Color(cor) }, uGrao: { value: grao }, uRelevo: { value: relevo }, uBrilho: { value: brilho }, uAsp: { value: asp }, uUv: { value: new THREE.Vector4(...uvm) }, uPer: { value: 1 }, uPelo: { value: 0 }, uN: { value: 1 }, uCam: { value: 0 } } });
+  const mats = { corpo: corpoMat, vivo: couro(0x161414, 4.2, .0016, .8, 26, [8, 2, 0, -1]), almofada: couro(0x191818, 190, .3, 0, 1, [2, 2, -1, -1], FRAG_TECIDO), base: couro(0x0d0c0c, 2, 0, 0, 8, [2, 2, -1, -1]) };
   const chaoMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uS: { value: null } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'uniform sampler2D uS;varying vec2 v;void main(){float s=texture2D(uS,v).r;vec2 b=smoothstep(vec2(0.),vec2(.16),v)*smoothstep(vec2(0.),vec2(.16),1.-v);s=max(0.,s-.03);gl_FragColor=vec4(.17,.11,.08,s*.78*b.x*b.y);}' });
   const chao = new THREE.Mesh(new THREE.PlaneGeometry(3, 3).rotateX(-Math.PI / 2), chaoMat); chao.renderOrder = -1; grupo.add(chao);

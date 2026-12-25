@@ -7,7 +7,7 @@ const BASE = new URL('./', import.meta.url).href;
 const local = (p) => BASE + p;
 const CDN = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3Fl1LEZFXzzsah8SKDLWeAM5ZmC/';
 export const MODELOS = [
-  { id: 'patchwork', forma: 'ret', pele: 'patchwork', debrum: 0x2a211d, linha: 'Linha Trabalhada', nome: 'Retangular Patchwork', thumb: CDN + 'd2a086c9-93b6-4956-a2c3-3afb039def7b.jpg', desc: 'Recortes de couro malhado em chevron, borda debruada e almofada central em couro preto.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Patchwork'], ['Pele', 'Malhada natural']] },
+  { id: 'patchwork', forma: 'ret', pele: 'patchwork', debrum: 0x2a211d, linha: 'Linha Trabalhada', nome: 'Retangular Patchwork', thumb: CDN + 'd2a086c9-93b6-4956-a2c3-3afb039def7b.jpg', desc: 'Recortes de couro malhado em chevron, borda debruada e almofada central em tecido preto.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Patchwork'], ['Pele', 'Malhada natural']] },
   { id: 'redonda', forma: 'red', pele: 'chevron', debrum: 0x161414, semVivo: true, linha: 'Linha Trabalhada', nome: 'Redonda Chevron', thumb: CDN + 'c7b735d1-df32-4304-be35-6da092be9d0d.jpg', desc: 'Formato ninho, laterais altas em patchwork chevron preto e branco para o pet se enrolar.', specs: [['Formato', 'Redonda'], ['Acabamento', 'Patchwork chevron'], ['Pele', 'Preto e branco']] },
   { id: 'laranja', forma: 'ret', pele: 'laranja', debrum: 0x1c2a48, linha: 'Linha Tingida', nome: 'Retangular Laranja', thumb: CDN + '842faed1-dffc-4981-835a-6e4b980607f0.jpg', desc: 'Pelo longo com tingimento laranja intenso e debrum em couro marinho.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Liso'], ['Pele', 'Tingimento especial']] },
   { id: 'malhada', forma: 'ret', pele: 'malhada', debrum: 0x161414, linha: 'Linha Exclusiva', nome: 'Retangular Malhada', thumb: local('img/pele-malhada.jpg'), desc: 'Pele malhada marrom e branca, única em cada peça, com debrum em couro preto.', specs: [['Formato', 'Retangular'], ['Acabamento', 'Liso'], ['Pele', 'Exclusiva']] },
@@ -16,7 +16,7 @@ export const MODELOS = [
 ];
 
 const NOMES = { malhada: 'pele malhada marrom e branca', cinza: 'pelo curto cinza mesclado', laranja: 'pelo longo tingido de laranja', verde: 'pelo longo tingido de verde profundo', patchwork: 'patchwork de couro malhado em chevron', chevron: 'patchwork preto e branco em chevron' };
-const descrever = (m) => `Caminha ${m.forma === 'red' ? 'redonda, em formato de ninho' : 'retangular'}, em ${m.descricao || NOMES[m.pele]}${m.semVivo ? '' : ', com cordão de couro na borda'} e almofada preta`;
+const descrever = (m) => `Caminha ${m.forma === 'red' ? 'redonda, em formato de ninho' : 'retangular'}, em ${m.descricao || NOMES[m.pele]}${m.semVivo ? '' : ', com cordão de couro na borda'} e almofada de tecido preto`;
 const rotulo = (m) => `${descrever(m)}. Visualização em 3D: use as setas para girar, mais e menos para aproximar e afastar, Home para voltar ao início.`;
 
 const temWebGL = () => { try { const c = document.createElement('canvas').getContext('webgl2'); if (!c) return false; c.getExtension('WEBGL_lose_context')?.loseContext(); return true; } catch (e) { return false; } };
