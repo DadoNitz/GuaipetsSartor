@@ -89,9 +89,13 @@
   .palco{position:relative;background:radial-gradient(ellipse at 50% 60%,#fff 0%,var(--creme) 75%);overflow:hidden}
   [hidden]{display:none!important}
   body{overflow-x:hidden}
-  .cena3d{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab;touch-action:none}.cena3d:active{cursor:grabbing}
-  .palco .poster{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8%}
-  .palco .poster img{max-height:100%;object-fit:contain;mix-blend-mode:multiply}
+  .cena3d,.cena3d-troca{position:absolute;inset:0;width:100%!important;height:100%!important}
+  .cena3d{cursor:grab;touch-action:pan-y}.cena3d:active{cursor:grabbing}
+  .cena3d:focus-visible{outline:2px solid var(--amarelo-esc);outline-offset:-6px}
+  .cena3d-troca{pointer-events:none}
+  /* imagem parada: quadro quadrado com o mesmo enquadramento da câmera em cena3d.js */
+  .palco .poster{position:absolute;inset:0;container-type:size;pointer-events:none}
+  .palco .poster img{position:absolute;left:50%;top:50%;width:min(100cqw,130cqh);height:auto;aspect-ratio:1;max-width:none;transform:translate(-50%,-50%) scale(var(--tam,1))}
   .selo-3d{position:absolute;left:24px;top:24px;font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;background:var(--marrom);color:var(--creme);padding:.5rem .8rem;z-index:2}
   .dica{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);z-index:2;white-space:nowrap}
   .painel{border-left:1px solid var(--creme-2);padding:32px;display:flex;flex-direction:column}

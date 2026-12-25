@@ -18,23 +18,23 @@ const MODELOS = [
 const MATERIAIS = [
   { id: 'natural', nome: 'Couro com pelo natural', desc: 'As cores da própria pele. Cada peça é única.',
     cores: [
-      { id: 'malhada', nome: 'Malhada', pele: 'malhada', rep: 3.5, amostra: TEX + 'malhada.jpg' },
-      { id: 'cinza', nome: 'Cinza mesclado', pele: 'cinza', rep: 4.5, amostra: TEX + 'cinza.jpg' },
-      { id: 'preto', nome: 'Preto', pele: 'cinza', rep: 4.5, tinta: '#3a3330' },
+      { id: 'malhada', nome: 'Malhada', pele: 'malhada', amostra: TEX + 'malhada.jpg' },
+      { id: 'cinza', nome: 'Cinza mesclado', pele: 'cinza', amostra: TEX + 'cinza.jpg' },
+      { id: 'preto', nome: 'Preto', pele: 'cinza', tinta: '#3a3330' },
     ] },
   { id: 'tingido', nome: 'Pelo tingido', desc: 'Tingimento especial, em cores para combinar com o ambiente.',
     cores: [
-      { id: 'laranja', nome: 'Laranja', pele: 'laranja', rep: 4.5, amostra: TEX + 'laranja.jpg' },
-      { id: 'verde', nome: 'Verde profundo', pele: 'verde', rep: 4.5, amostra: TEX + 'verde.jpg' },
-      { id: 'mostarda', nome: 'Mostarda', pele: 'cinza', rep: 4.5, tinta: '#d9a21a' },
-      { id: 'caramelo', nome: 'Caramelo', pele: 'cinza', rep: 4.5, tinta: '#b9783f' },
-      { id: 'marinho', nome: 'Azul-marinho', pele: 'cinza', rep: 4.5, tinta: '#34466f' },
-      { id: 'vinho', nome: 'Vinho', pele: 'cinza', rep: 4.5, tinta: '#7a2a36' },
+      { id: 'laranja', nome: 'Laranja', pele: 'laranja', amostra: TEX + 'laranja.jpg' },
+      { id: 'verde', nome: 'Verde profundo', pele: 'verde', amostra: TEX + 'verde.jpg' },
+      { id: 'mostarda', nome: 'Mostarda', pele: 'cinza', tinta: '#d9a21a' },
+      { id: 'caramelo', nome: 'Caramelo', pele: 'cinza', tinta: '#b9783f' },
+      { id: 'marinho', nome: 'Azul-marinho', pele: 'cinza', tinta: '#34466f' },
+      { id: 'vinho', nome: 'Vinho', pele: 'cinza', tinta: '#7a2a36' },
     ] },
   { id: 'patchwork', nome: 'Couro trabalhado (patchwork)', desc: 'Recortes de couro com pelo costurados à mão.',
     cores: [
-      { id: 'malhado-chevron', nome: 'Malhado em chevron', pele: 'patchwork', rep: 5, amostra: TEX + 'patchwork.jpg' },
-      { id: 'preto-branco', nome: 'Preto e branco', pele: 'chevron', rep: 4, amostra: TEX + 'chevron.jpg' },
+      { id: 'malhado-chevron', nome: 'Malhado em chevron', pele: 'patchwork', amostra: TEX + 'patchwork.jpg' },
+      { id: 'preto-branco', nome: 'Preto e branco', pele: 'chevron', amostra: TEX + 'chevron.jpg' },
     ] },
 ];
 
@@ -66,9 +66,7 @@ const estado = {
 estado.cor = achar(estado.material.cores, q.get('cor')) || estado.material.cores[0];
 
 /* ---- 3D ---- */
-const palco = $('#palco'), poster = $('#poster');
-let v = null;
-try { v = criarVisualizador(palco); poster.hidden = true; } catch (e) { console.warn('3D indisponível', e); $('#dica').hidden = true; }
+const v = criarVisualizador($('#palco'));
 
 /* ---- montagem dos controles ---- */
 function radio(el, selecionado) {
@@ -152,8 +150,7 @@ function atualizar() {
   const msg = `Olá! Montei a minha Guaipets no site:\n\n• Modelo: ${modelo.nome}\n• Material: ${material.nome}\n• Cor: ${cor.nome}\n• Borda: ${borda.nome}\n• Tamanho: ${tamanho.nome} (${tamanho.desc.toLowerCase()})\n\nPode me passar o valor e o prazo?\n${link}`;
   $('#pedir').href = `https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}`;
 
-  if (v) v.mostrar({ forma: modelo.id, pele: cor.pele, rep: cor.rep, tinta: cor.tinta, debrum: borda.cor, escala: tamanho.escala });
-  else { poster.hidden = false; }
+  v.mostrar({ forma: modelo.id, pele: cor.pele, tinta: cor.tinta, debrum: borda.cor, escala: tamanho.escala, descricao: `${material.nome.toLowerCase()}, cor ${cor.nome.toLowerCase()}` });
 }
 
 $('#copiar').addEventListener('click', async (e) => {
