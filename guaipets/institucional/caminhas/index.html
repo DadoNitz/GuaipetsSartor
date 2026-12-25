@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&family=Space+Mono:wght@400;700&family=Allura&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
@@ -43,8 +43,8 @@
       </div>
       <div class="viewer revela">
         <div class="palco" id="palco">
-          <span class="selo-3d" id="selo">3D · interativo</span>
-          <div class="poster" id="poster"><img id="posterImg" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3Fl1LEZFXzzsah8SKDLWeAM5ZmC/d2a086c9-93b6-4956-a2c3-3afb039def7b.jpg" alt=""></div>
+          <span class="selo-3d" id="selo">3D · arraste para girar</span>
+          <div class="poster" id="poster"><img src="../img/3d/ret-patchwork.webp" width="960" height="960" alt="Caminha retangular em patchwork de couro malhado em chevron, com cordão de couro na borda e almofada preta."></div>
           <span class="dica" id="dica">Arraste para girar</span>
         </div>
         <aside class="painel">
@@ -131,17 +131,15 @@
 
 <script type="module">
   import { MODELOS, criarVisualizador } from '../viewer3d.js';
-  const palco = document.getElementById('palco'), poster = document.getElementById('poster'), dica = document.getElementById('dica'), selo = document.getElementById('selo'), box = document.getElementById('modelos');
-  let v = null;
-  try { v = criarVisualizador(palco); poster.hidden = true; selo.textContent = '3D · arraste para girar'; dica.textContent = 'Arraste para girar · role para aproximar'; dica.hidden = false; }
-  catch (e) { console.warn('3D indisponível', e); }
+  const box = document.getElementById('modelos'), v = criarVisualizador(document.getElementById('palco'));
+  if (matchMedia('(hover: hover)').matches) document.getElementById('dica').textContent = 'Arraste para girar · clique e role para aproximar';
   function mostrar(m) {
     document.getElementById('mLinha').textContent = m.linha;
     document.getElementById('mNome').textContent = m.nome;
     document.getElementById('mDesc').textContent = m.desc;
     document.getElementById('mSpecs').innerHTML = m.specs.map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join('');
     box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === m.id));
-    if (v) v.mostrar(m); else { poster.hidden = false; document.getElementById('posterImg').src = m.thumb; }
+    v.mostrar(m);
   }
   MODELOS.forEach(m => { const b = document.createElement('button'); b.dataset.id = m.id; b.setAttribute('aria-label', m.nome); b.innerHTML = `<img src="${m.thumb}" alt="">`; b.onclick = () => mostrar(m); box.appendChild(b); });
   mostrar(MODELOS[0]);

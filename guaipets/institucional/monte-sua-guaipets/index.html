@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&family=Space+Mono:wght@400;700&family=Allura&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="preload" as="image" href="../img/3d/ret-malhada.webp" fetchpriority="high">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
@@ -38,7 +39,7 @@
         <div class="palco" id="palco">
           <span class="selo-3d">3D · arraste para girar</span>
           <span class="aviso-previa">Prévia ilustrativa</span>
-          <div class="poster" id="poster" hidden><img src="../img/pele-patchwork.jpg" alt=""></div>
+          <div class="poster" id="poster"><img src="../img/3d/ret-malhada.webp" fetchpriority="high" width="960" height="960" alt="Caminha retangular em pele malhada marrom e branca, com cordão de couro na borda e almofada preta."></div>
           <div class="nome-config"><span class="eyebrow">Sua Guaipets</span><strong id="nomeConfig">Retangular</strong></div>
           <span class="dica" id="dica">Arraste · role para aproximar</span>
         </div>
